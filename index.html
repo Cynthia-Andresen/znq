@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>周年庆活动规律求解器（手机版）</title>
+  <script src="https://cdn.jsdelivr.net/npm/yalps@0.6.4/dist/index.min.js"></script>
+  <style>
+    :root {
+      --bg: #fff8f3;
+      --card: #ffffff;
+      --line: #eadfd6;
+      --text: #2f2a26;
+      --muted: #7a6d64;
+      --brand: #e36d4c;
+      --brand-soft: #fff0ea;
+      --ok: #1f8f5f;
+      --warn: #d9822b;
+      --shadow: 0 10px 28px rgba(79, 53, 38, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #fff7f0 0%, #fffdfb 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+    .hero {
+      background: radial-gradient(circle at top right, #ffd4c7 0, #fff3ee 34%, #ffffff 68%);
+      border: 1px solid #f5ddd4;
+      border-radius: 24px;
+      padding: 22px 18px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid-2.results-grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    @media (max-width: 860px) {
+      .grid-2, .grid-2.results-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .tiny {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .control-row { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      border: 1px solid #dccdc2;
+      background: #fffdfb;
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(227,109,76,0.12);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button, .file-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #f1ece7;
+      color: var(--text);
+      transition: transform .08s ease, opacity .2s ease, background .2s ease;
+    }
+    button:hover, .file-btn:hover {
+      opacity: .95;
+    }
+    button:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+    .primary {
+      background: var(--brand);
+      color: white;
+      font-weight: 600;
+    }
+    .soft {
+      background: var(--brand-soft);
+      color: #b95035;
+    }
+    .danger {
+      background: #ffe9e5;
+      color: #c2492f;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #faf4ef;
+      border: 1px solid #eee0d5;
+      border-radius: 999px;
+      padding: 6px 10px;
+    }
+    .scroll {
+      overflow-x: auto;
+      border: 1px solid #f0e5dc;
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 700px;
+      background: white;
+    }
+    th, td {
+      border-bottom: 1px solid #f3ebe4;
+      padding: 10px 8px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
+      background: white;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #fff8f3;
+      color: #6d584d;
+      z-index: 1;
+      font-weight: 600;
+    }
+    .left {
+      text-align: left;
+    }
+    .sticky-first {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: white;
+      min-width: 124px;
+    }
+    th.sticky-first {
+      background: #fff8f3;
+      z-index: 3;
+    }
+    .num {
+      width: 84px;
+      min-width: 84px;
+    }
+    .name {
+      min-width: 130px;
+    }
+    .table-input {
+      min-width: 76px;
+      padding: 8px 8px;
+      text-align: center;
+      border-radius: 10px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 860px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric {
+      border: 1px solid #f0e3d8;
+      background: #fffdfa;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .metric .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric .value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #faf6f1;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .hidden { display: none !important; }
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .compact-table table {
+      min-width: 0;
+      table-layout: fixed;
+    }
+    .compact-table th:first-child,
+    .compact-table td:first-child {
+      width: 48%;
+    }
+    .compact-table th:last-child,
+    .compact-table td:last-child {
+      width: 52%;
+    }
+    .mobile-list {
+      display: grid;
+      gap: 10px;
+    }
+    .mobile-card {
+      border: 1px solid #f0e5dc;
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px;
+    }
+    .mobile-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mobile-card-head input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+    .mobile-card-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .mobile-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+    .mobile-result-grid .k {
+      color: var(--muted);
+    }
+
+    .ingredients-edit-table {
+      table-layout: fixed;
+    }
+    .ingredients-edit-table th:nth-child(1),
+    .ingredients-edit-table td:nth-child(1) { width: 44%; }
+    .ingredients-edit-table th:nth-child(2),
+    .ingredients-edit-table td:nth-child(2) { width: 22%; }
+    .ingredients-edit-table th:nth-child(3),
+    .ingredients-edit-table td:nth-child(3) { width: 20%; }
+
+    .ingredient-name-input {
+      min-width: 0;
+      width: 100%;
+      text-align: center;
+    }
+    .ingredient-stock-input {
+      min-width: 0;
+      width: 100%;
+      text-align: center;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+    .mini-btn {
+      padding: 9px 12px;
+      min-width: 72px;
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .result-table {
+      table-layout: fixed;
+    }
+    .result-table th, .result-table td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dish-result-table th:nth-child(1),
+    .dish-result-table td:nth-child(1) { width: 60%; }
+    .dish-result-table th:nth-child(2),
+    .dish-result-table td:nth-child(2) { width: 40%; }
+
+    .ingredient-result-table th:nth-child(1),
+    .ingredient-result-table td:nth-child(1) { width: 34%; }
+    .ingredient-result-table th:nth-child(2),
+    .ingredient-result-table td:nth-child(2),
+    .ingredient-result-table th:nth-child(3),
+    .ingredient-result-table td:nth-child(3),
+    .ingredient-result-table th:nth-child(4),
+    .ingredient-result-table td:nth-child(4),
+    .ingredient-result-table th:nth-child(5),
+    .ingredient-result-table td:nth-child(5) { width: 16.5%; }
+
+    .recipes-read-table {
+      table-layout: fixed;
+    }
+    .recipes-read-table .sticky-first {
+      min-width: 110px;
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 14px 10px 36px;
+      }
+      .hero {
+        padding: 16px 14px;
+      }
+      h1 {
+        font-size: 24px;
+        margin-bottom: 0;
+      }
+      .section-title h2 {
+        font-size: 17px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        min-width: 0;
+      }
+      th, td {
+        padding: 8px 6px;
+        font-size: 13px;
+      }
+      .sticky-first {
+        position: static;
+        min-width: 0;
+      }
+      .name {
+        min-width: 0;
+      }
+      .num {
+        width: auto;
+        min-width: 64px;
+      }
+      .table-input {
+        min-width: 0;
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 13px;
+      }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .btn-row button {
+        width: auto;
+      }
+      .result-actions {
+        margin-bottom: 14px;
+      }
+      .ingredients-edit-table {
+        min-width: 0;
+      }
+      .ingredients-edit-table th:nth-child(1),
+      .ingredients-edit-table td:nth-child(1) { width: 42%; }
+      .ingredients-edit-table th:nth-child(2),
+      .ingredients-edit-table td:nth-child(2) { width: 20%; }
+      .ingredients-edit-table th:nth-child(3),
+      .ingredients-edit-table td:nth-child(3) { width: 22%; }
+      .mini-btn {
+        min-width: 0;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      .dish-result-table th:nth-child(1),
+      .dish-result-table td:nth-child(1) { width: 56%; }
+      .dish-result-table th:nth-child(2),
+      .dish-result-table td:nth-child(2) { width: 44%; }
+      .ingredient-result-table th:nth-child(1),
+      .ingredient-result-table td:nth-child(1) { width: 28%; }
+      .ingredient-result-table th:nth-child(2),
+      .ingredient-result-table td:nth-child(2),
+      .ingredient-result-table th:nth-child(3),
+      .ingredient-result-table td:nth-child(3),
+      .ingredient-result-table th:nth-child(4),
+      .ingredient-result-table td:nth-child(4),
+      .ingredient-result-table th:nth-child(5),
+      .ingredient-result-table td:nth-child(5) { width: 18%; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="pill">手机可用 · 可改配方 · 自动求最优解</div>
+      <h1>周年庆活动规律求解器</h1>
+    </div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <div class="section-title">
+          <h2>1. 基础设置</h2>
+          <span class="tiny">这部分对应 Excel 里的计划天数和总请求额度逻辑</span>
+        </div>
+        <div class="control-row">
+          <div>
+            <label for="daysInput">计划天数</label>
+            <input id="daysInput" type="number" min="1" step="1" />
+          </div>
+          <div>
+            <label for="dailyBudgetInput">每日请求额度</label>
+            <input id="dailyBudgetInput" type="number" min="0" step="1" />
+          </div>
+          <div>
+            <label>总请求预算</label>
+            <input id="totalBudgetDisplay" type="text" readonly />
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="soft" id="resetBtn">重置为当前 Excel 示例</button>
+          <button id="saveBtn">保存到本机</button>
+        </div>
+        <div class="footer-note">
+          说明：本页面会把配置保存在当前浏览器本机。下次打开同一链接，仍可继续上次内容。
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px;">
+      <div class="section-title">
+        <h2>2. 食材与库存</h2>
+        <div class="btn-row">
+          <button id="addIngredientBtn">新增食材</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table id="ingredientsTable"></table>
+      </div>
+      
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <div class="section-title">
+        <h2>4. 计算结果</h2>
+        <span class="tiny">自动解出：最优菜品产量 + 最优请求食材量 + 最终剩余</span>
+      </div>
+      <div class="result-actions">
+        <button class="primary" id="solveBtn">计算最优方案</button>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">总产量</div>
+          <div class="value" id="metricTotal">-</div>
+        </div>
+        <div class="metric">
+          <div class="label">预算上限</div>
+          <div class="value" id="metricBudgetMax">-</div>
+        </div>
+        <div class="metric">
+          <div class="label">预算实际使用</div>
+          <div class="value ok" id="metricBudgetUsed">-</div>
+        </div>
+        <div class="metric">
+          <div class="label">剩余食材合计</div>
+          <div class="value warn" id="metricLeftover">-</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div>
+          <div class="section-title"><h2 style="font-size:16px;">菜品产量</h2></div>
+          <div class="scroll compact-table"><table id="dishResultTable"></table></div>
+        </div>
+        <div>
+          <div class="section-title"><h2 style="font-size:16px;">食材请求与剩余</h2></div>
+          <div class="scroll"><table id="ingredientResultTable"></table></div>
+        </div>
+      </div>
+
+      <div class="status" id="solveStatus">尚未计算。请在这里点击“计算最优方案”。</div>
+      <div class="footer-note">
+        注意：如果存在多个同样最优的方案，不同求解器可能给出不同组合，但总产量会相同。
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <div class="section-title">
+        <h2>5. 菜品配方矩阵</h2>
+        <div class="btn-row">
+          <button id="addDishBtn">新增菜品</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table id="recipesTable"></table>
+      </div>
+      <div class="footer-note">
+        这部分是配方数据来源，放在计算结果后面。横向是菜品，纵向是食材；每做 1 份菜，对应消耗多少食材，就填多少。
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "anniversary-optimizer-mobile-v1";
+    const defaultState = {
+  "days": 1,
+  "dailyBudget": 50,
+  "ingredients": [
+    {
+      "name": "白巧克力",
+      "stock": 35
+    },
+    {
+      "name": "鸡蛋",
+      "stock": 21
+    },
+    {
+      "name": "面粉",
+      "stock": 27
+    },
+    {
+      "name": "羊排",
+      "stock": 28
+    },
+    {
+      "name": "胡椒粉",
+      "stock": 23
+    },
+    {
+      "name": "黄油",
+      "stock": 8
+    },
+    {
+      "name": "鱼肉",
+      "stock": 23
+    },
+    {
+      "name": "盐",
+      "stock": 32
+    },
+    {
+      "name": "蘑菇",
+      "stock": 24
+    },
+    {
+      "name": "芝士",
+      "stock": 10
+    },
+    {
+      "name": "番茄",
+      "stock": 13
+    },
+    {
+      "name": "鸡肉",
+      "stock": 35
+    }
+  ],
+  "dishes": [
+    {
+      "name": "烤羊排",
+      "recipe": [
+        0,
+        0,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "庆典蛋糕",
+      "recipe": [
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "蘑菇芝士卷",
+      "recipe": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "焗番茄",
+      "recipe": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "煎鳕鱼",
+      "recipe": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "烤鸡肉串",
+      "recipe": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2
+      ]
+    }
+  ]
+};
+
+    let state = loadState();
+    let lastSolution = null;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(defaultState);
+        const parsed = JSON.parse(raw);
+        return normalizeState(parsed);
+      } catch (err) {
+        return clone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeNumber(v, fallback = 0) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function normalizeState(s) {
+      const safe = {
+        days: Math.max(1, Math.round(normalizeNumber(s.days, 1))),
+        dailyBudget: Math.max(0, Math.round(normalizeNumber(s.dailyBudget, 50))),
+        ingredients: Array.isArray(s.ingredients) ? s.ingredients.map(it => ({
+          name: String(it.name || "未命名食材").trim() || "未命名食材",
+          stock: Math.max(0, Math.round(normalizeNumber(it.stock, 0))),
+        })) : [],
+        dishes: Array.isArray(s.dishes) ? s.dishes.map(it => ({
+          name: String(it.name || "未命名菜品").trim() || "未命名菜品",
+          recipe: Array.isArray(it.recipe) ? it.recipe.map(v => Math.max(0, Math.round(normalizeNumber(v, 0)))) : [],
+        })) : [],
+      };
+      const m = safe.ingredients.length;
+      safe.dishes.forEach(d => {
+        while (d.recipe.length < m) d.recipe.push(0);
+        if (d.recipe.length > m) d.recipe = d.recipe.slice(0, m);
+      });
+      return safe;
+    }
+
+    function totalBudget() {
+      return state.days * state.dailyBudget;
+    }
+
+    function setStatus(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function renderBasics() {
+      document.getElementById("daysInput").value = state.days;
+      document.getElementById("dailyBudgetInput").value = state.dailyBudget;
+      document.getElementById("totalBudgetDisplay").value = totalBudget();
+      document.getElementById("metricBudgetMax").textContent = totalBudget();
+    }
+
+
+    function isMobileView() {
+      return window.innerWidth <= 640;
+    }
+
+    function renderIngredientsTable() {
+      const el = document.getElementById("ingredientsTable");
+      const rows = [];
+      rows.push(`
+        <thead>
+          <tr>
+            <th class="left name-col">食材</th>
+            <th class="small-col">库存</th>
+            <th class="action-col">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+      `);
+      state.ingredients.forEach((ing, idx) => {
+        rows.push(`
+          <tr>
+            <td class="left">
+              <input class="table-input ingredient-name-input" type="text" value="${escapeAttr(ing.name)}" onchange="updateIngredientName(${idx}, this.value)" />
+            </td>
+            <td>
+              <input class="table-input ingredient-stock-input" type="number" min="0" step="1" value="${ing.stock}" onchange="updateIngredientStock(${idx}, this.value)" />
+            </td>
+            <td>
+              <button class="danger mini-btn" onclick="removeIngredient(${idx})">删除</button>
+            </td>
+          </tr>
+        `);
+      });
+      rows.push("</tbody>");
+      el.outerHTML = `<table id="ingredientsTable" class="compact-table ingredients-edit-table">${rows.join("")}</table>`;
+    }
+
+    function renderRecipesTable() {
+      const el = document.getElementById("recipesTable");
+      const rows = [];
+      rows.push(`<thead><tr><th class="sticky-first left name">食材 / 菜品</th>`);
+      state.dishes.forEach((dish, i) => {
+        rows.push(`<th class="num">
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+            <input class="table-input" type="text" value="${escapeAttr(dish.name)}" onchange="updateDishName(${i}, this.value)" />
+            <button class="danger mini-btn" onclick="removeDish(${i})">删</button>
+          </div>
+        </th>`);
+      });
+      rows.push(`</tr></thead><tbody>`);
+      state.ingredients.forEach((ing, j) => {
+        rows.push(`<tr>`);
+        rows.push(`
+          <td class="sticky-first left">
+            ${escapeHtml(ing.name)}
+          </td>
+        `);
+        state.dishes.forEach((dish, i) => {
+          rows.push(`
+            <td>
+              <input class="table-input" type="number" min="0" step="1" value="${dish.recipe[j] || 0}" onchange="updateRecipe(${i}, ${j}, this.value)" />
+            </td>
+          `);
+        });
+        rows.push(`</tr>`);
+      });
+      rows.push(`</tbody>`);
+      el.outerHTML = `<table id="recipesTable" class="recipes-read-table">${rows.join("")}</table>`;
+    }
+
+    function renderEmptyResults() {
+      document.getElementById("metricTotal").textContent = "-";
+      document.getElementById("metricBudgetUsed").textContent = "-";
+      document.getElementById("metricLeftover").textContent = "-";
+      document.getElementById("dishResultTable").innerHTML = "";
+      document.getElementById("ingredientResultTable").innerHTML = "";
+    }
+
+    function renderResult(solution) {
+      if (!solution) {
+        renderEmptyResults();
+        return;
+      }
+      document.getElementById("metricTotal").textContent = solution.totalProduction;
+      document.getElementById("metricBudgetUsed").textContent = solution.budgetUsed;
+      document.getElementById("metricLeftover").textContent = solution.totalLeftover;
+
+      const dishHtml = [
+        `<thead><tr><th class="left">菜品</th><th>最优产量</th></tr></thead><tbody>`
+      ];
+      solution.dishes.forEach(item => {
+        dishHtml.push(`
+          <tr>
+            <td class="left">${escapeHtml(item.name)}</td>
+            <td>${item.qty}</td>
+          </tr>
+        `);
+      });
+      dishHtml.push(`</tbody>`);
+      document.getElementById("dishResultTable").outerHTML = `<table id="dishResultTable" class="compact-table result-table dish-result-table">${dishHtml.join("")}</table>`;
+
+      const ingEl = document.getElementById("ingredientResultTable");
+      const mobile = isMobileView();
+      const ingHtml = [
+        `<thead><tr>
+          <th class="left name-col">食材</th>
+          <th class="compact-col">${mobile ? "库" : "初始库存"}</th>
+          <th class="compact-col">${mobile ? "请" : "请求量"}</th>
+          <th class="compact-col">${mobile ? "耗" : "总消耗"}</th>
+          <th class="compact-col">${mobile ? "余" : "最终剩余"}</th>
+        </tr></thead><tbody>`
+      ];
+      solution.ingredients.forEach(item => {
+        ingHtml.push(`
+          <tr>
+            <td class="left">${escapeHtml(item.name)}</td>
+            <td>${item.stock}</td>
+            <td>${item.request}</td>
+            <td>${item.consume}</td>
+            <td>${item.left}</td>
+          </tr>
+        `);
+      });
+      ingHtml.push(`</tbody>`);
+      ingEl.outerHTML = `<table id="ingredientResultTable" class="compact-table result-table ingredient-result-table">${ingHtml.join("")}</table>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replaceAll("'", "&#39;");
+    }
+
+    function syncAndRender(clearResults = true) {
+      state = normalizeState(state);
+      saveState();
+      renderBasics();
+      renderIngredientsTable();
+      renderRecipesTable();
+      if (clearResults) {
+        lastSolution = null;
+        renderEmptyResults();
+      }
+    }
+
+    function updateIngredientName(idx, value) {
+      state.ingredients[idx].name = value || "未命名食材";
+      syncAndRender(false);
+    }
+    function updateIngredientStock(idx, value) {
+      state.ingredients[idx].stock = Math.max(0, Math.round(normalizeNumber(value, 0)));
+      syncAndRender(false);
+    }
+    function removeIngredient(idx) {
+      if (state.ingredients.length <= 1) return alert("至少保留 1 个食材。");
+      state.ingredients.splice(idx, 1);
+      state.dishes.forEach(d => d.recipe.splice(idx, 1));
+      syncAndRender();
+    }
+    function addIngredient() {
+      state.ingredients.push({ name: `新食材${state.ingredients.length + 1}`, stock: 0 });
+      state.dishes.forEach(d => d.recipe.push(0));
+      syncAndRender();
+    }
+
+    function updateDishName(idx, value) {
+      state.dishes[idx].name = value || "未命名菜品";
+      syncAndRender(false);
+    }
+    function updateRecipe(i, j, value) {
+      state.dishes[i].recipe[j] = Math.max(0, Math.round(normalizeNumber(value, 0)));
+      syncAndRender(false);
+    }
+    function removeDish(idx) {
+      if (state.dishes.length <= 1) return alert("至少保留 1 个菜品。");
+      state.dishes.splice(idx, 1);
+      syncAndRender();
+    }
+    function addDish() {
+      state.dishes.push({
+        name: `新菜品${state.dishes.length + 1}`,
+        recipe: Array(state.ingredients.length).fill(0)
+      });
+      syncAndRender();
+    }
+
+    window.updateIngredientName = updateIngredientName;
+    window.updateIngredientStock = updateIngredientStock;
+    window.removeIngredient = removeIngredient;
+    window.updateDishName = updateDishName;
+    window.updateRecipe = updateRecipe;
+    window.removeDish = removeDish;
+
+    function buildModel() {
+      const constraints = {};
+      state.ingredients.forEach((ing, j) => {
+        constraints[`ing_${j}`] = { max: ing.stock };
+      });
+      constraints.budget = { max: totalBudget() };
+
+      const variables = {};
+      state.dishes.forEach((dish, i) => {
+        const coeff = { score: 1 };
+        dish.recipe.forEach((amt, j) => {
+          if (amt) coeff[`ing_${j}`] = amt;
+        });
+        variables[`dish_${i}`] = coeff;
+      });
+      state.ingredients.forEach((_, j) => {
+        variables[`buy_${j}`] = {
+          [`ing_${j}`]: -1,
+          budget: 1,
+          score: 0
+        };
+      });
+
+      return {
+        direction: "maximize",
+        objective: "score",
+        constraints,
+        variables,
+        integers: true,
+      };
+    }
+
+    function solveModel() {
+      if (!window.YALPS || !window.YALPS.solve) {
+        throw new Error("优化库加载失败，请检查网络后重试。");
+      }
+      const model = buildModel();
+      const solution = window.YALPS.solve(model);
+      return solution;
+    }
+
+    function deriveSolution(solution) {
+      const varMap = Object.fromEntries(solution.variables || []);
+      const dishes = state.dishes.map((dish, i) => {
+        const qty = Math.round(varMap[`dish_${i}`] || 0);
+        return { name: dish.name, qty };
+      });
+      const ingredients = state.ingredients.map((ing, j) => {
+        const request = Math.round(varMap[`buy_${j}`] || 0);
+        const consume = state.dishes.reduce((sum, dish, i) => sum + (dishes[i].qty * (dish.recipe[j] || 0)), 0);
+        const left = ing.stock + request - consume;
+        return {
+          name: ing.name,
+          stock: ing.stock,
+          request,
+          consume,
+          left
+        };
+      });
+      return {
+        totalProduction: dishes.reduce((s, d) => s + d.qty, 0),
+        budgetUsed: ingredients.reduce((s, ing) => s + ing.request, 0),
+        totalLeftover: ingredients.reduce((s, ing) => s + ing.left, 0),
+        dishes,
+        ingredients
+      };
+    }
+
+    function validateState() {
+      if (!state.ingredients.length) return "至少需要 1 个食材。";
+      if (!state.dishes.length) return "至少需要 1 个菜品。";
+      if (state.days < 1) return "计划天数至少为 1。";
+      for (const dish of state.dishes) {
+        if (!dish.name.trim()) return "菜品名称不能为空。";
+      }
+      for (const ing of state.ingredients) {
+        if (!ing.name.trim()) return "食材名称不能为空。";
+      }
+      return "";
+    }
+
+    function doSolve() {
+      const problem = validateState();
+      if (problem) {
+        setStatus("solveStatus", "无法计算：" + problem);
+        return;
+      }
+      try {
+        setStatus("solveStatus", "正在计算，请稍候…");
+        const raw = solveModel();
+        if (!raw || raw.status !== "optimal") {
+          lastSolution = null;
+          renderEmptyResults();
+          setStatus("solveStatus", "未得到最优解。当前状态：" + (raw?.status || "未知"));
+          return;
+        }
+        lastSolution = deriveSolution(raw);
+        renderResult(lastSolution);
+        setStatus(
+          "solveStatus",
+          `计算完成。\n最优总产量：${lastSolution.totalProduction}\n预算使用：${lastSolution.budgetUsed} / ${totalBudget()}\n说明：如果你想优先清库存而不是只追求总产量，可以在后续版本里加入第二目标。`
+        );
+      } catch (err) {
+        lastSolution = null;
+        renderEmptyResults();
+        setStatus("solveStatus", "计算失败：" + (err?.message || err));
+      }
+    }
+
+    function resetToDefault() {
+      state = clone(defaultState);
+      syncAndRender();
+      setStatus("solveStatus", "已恢复示例数据。请点击“计算最优方案”重新求解。");
+    }
+
+    document.getElementById("daysInput").addEventListener("change", (e) => {
+      state.days = Math.max(1, Math.round(normalizeNumber(e.target.value, 1)));
+      syncAndRender(false);
+    });
+    document.getElementById("dailyBudgetInput").addEventListener("change", (e) => {
+      state.dailyBudget = Math.max(0, Math.round(normalizeNumber(e.target.value, 50)));
+      syncAndRender(false);
+    });
+    document.getElementById("solveBtn").addEventListener("click", doSolve);
+    document.getElementById("resetBtn").addEventListener("click", resetToDefault);
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      saveState();
+      setStatus("solveStatus", "当前配置已保存到本机浏览器。");
+    });
+    document.getElementById("addIngredientBtn").addEventListener("click", addIngredient);
+    document.getElementById("addDishBtn").addEventListener("click", addDish);
+
+    syncAndRender();
+  </script>
+</body>
+</html>
